@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Энциклопедия мотоциклов ИЖ (15 моделей)</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --accent-color: #ff3d00;
+            --text-color: #ffffff;
+            --text-muted: #a0a0a0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            color: var(--accent-color);
+            font-size: 2.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .catalog {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .bike-card {
+            background-color: var(--card-bg);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.6);
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid #2a2a2a;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .bike-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-color);
+            box-shadow: 0 8px 25px rgba(255, 61, 0, 0.2);
+        }
+
+        .bike-img {
+            width: 100%;
+            height: 180px;
+            background: linear-gradient(45deg, #2b2b2b, #111);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-color);
+            font-weight: bold;
+            font-size: 1.2rem;
+            letter-spacing: 1px;
+            border-bottom: 1px solid #2a2a2a;
+        }
+
+        .bike-info {
+            padding: 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .bike-info h2 {
+            margin: 0 0 10px 0;
+            font-size: 1.6rem;
+            color: #fff;
+        }
+
+        .bike-info p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .details-btn {
+            background-color: transparent;
+            border: 2px solid var(--accent-color);
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+        }
+
+        .bike-card:hover .details-btn {
+            background-color: var(--accent-color);
+            color: #fff;
+        }
+
+        .specs-container {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-in-out;
+            background-color: #161616;
+            border-top: 0 solid #2a2a2a;
+        }
+
+        .specs-container.active {
+            max-height: 400px;
+            border-top-width: 1px;
+        }
+
+        .specs-list {
+            padding: 20px;
+            margin: 0;
+            list-style: none;
+            font-size: 0.9rem;
+        }
+
+        .specs-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid #252525;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .specs-list li:last-child {
+            border-bottom: none;
+        }
+
+        .spec-label {
+            color: var(--text-muted);
+        }
+
+        .spec-value {
+            font-weight: bold;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Мотоциклы ИЖ</h1>
+        <p>Полная антология Ижевского машиностроительного завода. Выберите модель для просмотра ТТХ.</p>
+    </header>
+
+    <div class="catalog" id="bike-catalog"></div>
+
+    <script>
+        // Большая база данных советской классики
+        const bikesDatabase = [
+            {
+                name: "ИЖ-1",
+                desc: "Огромный экспериментальный мотоцикл с рамой из штампованных элементов и карданным валом. Настоящий колосс 1929 года.",
+                specs: { "Год выпуска": "1929", "Двигатель": "2-цил, V-образный, 1200 см³", "Мощность": "24 л.с.", "Охлаждение": "Воздушное", "Макс. скорость": "65 км/ч", "Масса": "300 кг" }
+            },
+            {
+                name: "ИЖ-7",
+                desc: "Первый серийный мотоцикл Ижевского завода. Копия немецкого L-300, выпускавшаяся массово для нужд страны.",
+                specs: { "Год выпуска": "1933", "Двигатель": "1-цил, 2-тактный, 296 см³", "Мощность": "5.5 л.с.", "Охлаждение": "Воздушное", "Макс. скорость": "75 км/ч", "Масса": "119 кг" }
+            },
+            {
+                name: "ИЖ-8",
+                desc: "Модернизация «семерки». Получил более эффективную продувку цилиндра, измененную систему зажигания и прибавил в мощности.",
+                specs: { "Год выпуска": "1938", "Двигатель": "1-цил, 2-тактный, 296 см³", "Мощность": "8 л.с.", "Охлаждение": "Воздушное", "Макс. скорость": "85 км/ч", "Масса": "120 кг" }
+            },
+            {
+                name: "ИЖ-49",
+                desc: "Легендарная послевоенная классика с гидравлическими амортизаторами колес. Символ целой эпохи дорог СССР.",
+                specs: { "Год выпуска": "1951", "Двигатель": "1-цил, 2-тактный, 346 см³", "Мощность": "11.5 л.с.", "Охлаждение": "Воздушное", "Макс. скорость": "90 км/ч", "Масса": "150 кг" }
+            },
+            {
+                name: "ИЖ-56",
+                desc: "Прорыв для завода: трубчатая сварная рама, глубокие щитки колес и кожух цепи. Стал основой для будущих «Планет».",
+                specs: { "Год выпуска": "1956", "Двигатель": "1-цил, 2-тактный, 346 см³", "Мощность": "13 л.с.", "Охлаждение": "Воздушное", "Макс. скорость": "100 км/ч", "Масса": "158 кг" }
+            },
+            {
+                name: "ИЖ Планета-1",
+                desc: "Родоначальник легендарной серии «Планета». Модель получила более долговечный двигатель и измененный бензобак.",
+                specs: { "Год выпуска": "1962", "Двигатель": "1-цил, 2-тактный, 346 см³", "Мощность": "13 л.с.", "Охлаждение": "Воздушное", "Макс. скорость": "100 км/ч", "Масса": "158 кг" }
+            },
+            {
+                name: "ИЖ Юпитер-1",
+                desc: "Первый в линейке двухцилиндровых ИЖей. Обладал более плавной работой мотора по сравнению с одноцилиндровыми собратьями.",
+                specs: { "Год выпуска": "1961", "Двигатель": "2-цил, 2-тактный, 347 см³", "Мощность": "18 л.с.", "Охлаждение": "Воздушное", "Макс. скорость": "110 км/ч", "Масса": "160 кг" }
+            },
+            {
+                name: "ИЖ Планета-2",
+                desc: "Популярная дорожная модель, отличавшаяся возросшей надежностью и новыми штампованными ступицами колес.",
+                specs: { "Год выпуска": "1965", "Двигатель": "1-цил, 2-тактный, 346 см³", "Мощность": "15.5 л.с.", "Охлаждение": "Воздушное", "Макс. скорость": "105 км/ч", "Масса": "155 кг" }
+            },
+            {
+                name: "ИЖ Юпитер-2",
+                desc: "Модернизированный «Юпитер» с обновленным дизайном бака, сиденья и увеличенной до 22 лошадиных сил мощностью двигателя.",
+                specs: { "Год выпуска": "1965", "Двигатель": "2-цил, 2-тактный, 347 см³", "Мощность": "22 л.с.", "Охлаждение": "Воздушное", "Макс. скорость": "110 км/ч", "Масса": "162 кг" }
+            },
+            {
+                name: "ИЖ Планета Спорт",
+                desc: "Культовый советский «Пёс». Первый спортивный аппарат ИЖа, конкурировавший с чехословацкими Явами.",
+                specs: { "Год выпуска": "1973", "Двигатель": "1-цил, 2-тактный, 340 см³", "Мощность": "32 л.с.", "Охлаждение": "Воздушное", "Макс. скорость": "140 км/ч", "Масса": "135 кг" }
+            },
+            {
+                name: "ИЖ Планета-3",
+                desc: "Самый массовый и узнаваемый ИЖ в деревнях и селах. Стал эталоном неубиваемости и проходимости.",
+                specs: { "Год выпуска": "1971", "Двигатель": "1-цил, 2-тактный, 346 см³", "Мощность": "18 л.с.", "Охлаждение": "Воздушное", "Макс. скорость": "110 км/ч", "Масса": "168 кг" }
+            },
+            {
+                name: "ИЖ Юпитер-3",
+                desc: "Серьезно прибавил в динамике по сравнению со вторым поколением. Получил высокий руль и новый дизайн.",
+                specs: { "Год выпуска": "1971", "Двигатель": "2-цил, 2-тактный, 347 см³", "Мощность": "25 л.с.", "Охлаждение": "Воздушное", "Макс. скорость": "120 км/ч", "Масса": "162 кг" }
+            },
+            {
+                name: "ИЖ Планета-5",
+                desc: "Классика позднего СССР и 90-х годов. Обновленный угловатый дизайн, бесконтактное зажигание и тяговитый мотор.",
+                specs: { "Год выпуска": "1987", "Двигатель": "1-цил, 2-тактный, 346 см³", "Мощность": "22 л.с.", "Охлаждение": "Воздушное", "Макс. скорость": "120 км/ч", "Масса": "162 кг" }
+            },
+            {
+                name: "ИЖ Юпитер-5",
+                desc: "Дорожный работяга. Поздние версии оснащались дисковым тормозом и эффективным жидкостным (водяным) охлаждением.",
+                specs: { "Год выпуска": "1985", "Двигатель": "2-цил, 2-тактный, 347 см³", "Мощность": "24 л.с.", "Охлаждение": "Жидкостное/Воздушное", "Макс. скорость": "125 км/ч", "Масса": "160 кг" }
+            },
+            {
+                name: "ИЖ Юнкер",
+                desc: "Заводской кастом-чоппер в американском стиле с высоким рулем, капплевидным баком и двухцветным окрасом.",
+                specs: { "Год выпуска": "2000", "Двигатель": "2-цил, 2-тактный, 347 см³", "Мощность": "24 л.с.", "Охлаждение": "Жидкостное", "Макс. скорость": "115 км/ч", "Масса": "185 кг" }
+            }
+        ];
+
+        const catalogContainer = document.getElementById('bike-catalog');
+
+        // Функция автоматической сборки карточек из базы данных
+        bikesDatabase.forEach((bike) => {
+            // Создаем HTML-код списка характеристик
+            let specsHTML = '';
+            for (let [label, value] of Object.entries(bike.specs)) {
+                specsHTML += `<li><span class="spec-label">${label}:</span> <span class="spec-value">${value}</span></li>`;
+            }
+
+            // Собираем карточку целиком
+            const card = document.createElement('div');
+            card.className = 'bike-card';
+            card.innerHTML = `
+                <div class="bike-img">${bike.name}</div>
+                <div class="bike-info">
+                    <div>
+                        <h2>${bike.name}</h2>
+                        <p>${bike.desc}</p>
+                    </div>
+                    <button class="details-btn">Характеристики</button>
+                </div>
+                <div class="specs-container">
+                    <ul class="specs-list">
+                        ${specsHTML}
+                    </ul>
+                </div>
+            `;
+
+            // Вешаем событие клика на карточку
+            card.addEventListener('click', function() {
+                const specs = this.querySelector('.specs-container');
+                const btn = this.querySelector('.details-btn');
+                
+                specs.classList.toggle('active');
+                btn.textContent = specs.classList.contains('active') ? 'Скрыть' : 'Характеристики';
+            });
+
+            // Добавляем готовую карточку на экран
+            catalogContainer.appendChild(card);
+        });
+    </script>
+</body>
+</html>
